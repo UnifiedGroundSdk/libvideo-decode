@@ -1623,6 +1623,19 @@ static int set_ps(struct vdec_decoder *base,
 		}
 	}
 
+	if (!!base->config.low_delay) {
+		AMediaFormat_setInt32(format, "priority", 0);
+		if (strstr(self->dec_name, "qcom") ||
+		    strstr(self->dec_name, "qti")) {
+			AMediaFormat_setInt32(
+				format, "vendor.qti-ext-dec-low-latency.enable", 1);
+			AMediaFormat_setInt32(
+				format,
+				"vendor.qti-ext-dec-picture-order.enable",
+				1);
+		}
+	}
+
 	media_status_t status =
 		AMediaCodec_configure(self->mc, format, NULL, NULL, 0);
 	if (status != AMEDIA_OK) {
